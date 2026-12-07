@@ -217,9 +217,10 @@ function openView(id){
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(texto(r));$('#vm').textContent='Texto copiado. Cole no WhatsApp junto com as fotos.'}catch{$('#vm').textContent='Não foi possível copiar aqui; selecione o texto acima.'}};
   let pre=null;const prep=()=>pre||(pre=Promise.all(f.map((a,i)=>toFile(a,fname(r,i)))).catch(e=>{pre=null;throw e}));
   if(canShare){setTimeout(()=>prep().catch(()=>{}),300);
-  $('#sh').onclick=async()=>{const vm=$('#vm');let copied=false;try{await navigator.clipboard.writeText(texto(r));copied=true}catch{}
-    try{vm.textContent='Preparando '+f.length+(f.length>1?' fotos…':' foto…');const files=await prep();const d={files};if(!navigator.canShare(d))throw 0;
-      vm.textContent=copied?'Texto da ficha copiado: depois de enviar as fotos, cole no WhatsApp.':'';await navigator.share(d)}
+  $('#sh').onclick=async()=>{const vm=$('#vm');
+    try{vm.textContent='Preparando '+f.length+(f.length>1?' fotos…':' foto…');const files=await prep();let d={files,text:texto(r)};
+      if(!navigator.canShare(d)){d={files};try{await navigator.clipboard.writeText(texto(r));vm.textContent='Texto da ficha copiado: cole no WhatsApp depois das fotos.'}catch{}if(!navigator.canShare(d))throw 0}else vm.textContent='';
+      await navigator.share(d)}
     catch(e){if(e&&e.name==='AbortError'){return}if(e&&e.name==='NotAllowedError'){vm.textContent='Fotos prontas. Toque em “Enviar fotos” de novo.';return}vm.textContent='Este navegador não envia fotos direto; use “Baixar foto”.'}}}
 }
 render();
