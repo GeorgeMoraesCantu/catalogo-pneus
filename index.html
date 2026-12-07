@@ -149,6 +149,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const dig=s=>String(s||'').replace(/\D/g,'');
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const img=id=>IMG[id]||'';
+const mini=id=>{const p=IMG[id]||'';return p?p.replace(/^fotos\/([^.\/]+)\.\w+$/,'fotos/mini/$1.jpg'):''};
 const aroOf=m=>{const r=String(m||'').match(/R\s*-?\s*(\d{2}(?:[.,]5)?)/i);if(r)return r[1].replace(',','.');const a=String(m||'').match(/-\s*(\d{2}(?:[.,]5)?)\s*$/);if(a)return a[1].replace(',','.');const d=dig(m);return d.length>=7?d.slice(-2):''};
 const fmtMed=m=>String(m||'').toUpperCase().trim();
 const fname=(r,i)=>('pneu '+r.medida+' '+(r.marca||'')+' '+(r.modelo||'')+' '+(i+1)).replace(/[^\w\d.-]+/g,'-').replace(/-+/g,'-')+'.jpg';
@@ -183,7 +184,7 @@ function render(){
   const list=sorted.filter(r=>match(r,q)&&pass(r));
   $('#cnt').textContent=true?`${list.length} de ${rows.length} pneus`:'';
   grid.innerHTML=list.map(r=>{const f=r.fotos||[];return `<button class="card" type="button" data-id="${esc(r.id)}">
-    <div class="ph">${f[0]?`<img loading="lazy" alt="" src="${esc(img(f[0]))}">`:''}${f.length>1?`<span class="n">${f.length} fotos</span>`:''}</div>
+    <div class="ph">${f[0]?`<img loading="lazy" decoding="async" alt="" src="${esc(mini(f[0]))}">`:''}${f.length>1?`<span class="n">${f.length} fotos</span>`:''}</div>
     <div class="tx"><div class="med">${esc(fmtMed(r.medida))}</div><div class="sub">${esc([r.marca,r.modelo].filter(Boolean).join(' · ')||'Sem marca informada')}</div>${r.tipo?`<span class="tag">${esc(r.tipo)}</span>`:''}</div></button>`}).join('');
   empty.classList.toggle('hid',!true||list.length>0);
   if(true&&!list.length)empty.innerHTML=`<b>Nenhum pneu encontrado</b>Confira a medida ou os filtros, ou peça a foto no grupo.`;
@@ -207,7 +208,7 @@ function openView(id){
   const r=rows.find(x=>x.id===id);if(!r)return;const f=r.fotos||[];
   const canShare=!!(navigator.canShare&&navigator.share);
   show(`<div class="ph-h"><div><h2>${esc(fmtMed(r.medida))}</h2><div class="sub">${esc([r.marca,r.modelo].filter(Boolean).join(' · '))}</div></div><button class="x" data-close aria-label="Fechar">×</button></div>
-  <div class="gal" id="gal">${f.map((a,i)=>`<figure><img alt="Foto ${i+1}" src="${img(a)}"><a href="${img(a)}" download="${esc(fname(r,i))}">Baixar foto</a></figure>`).join('')}</div>
+  <div class="gal" id="gal">${f.map((a,i)=>`<figure><img loading="lazy" decoding="async" alt="Foto ${i+1}" src="${img(a)}"><a href="${img(a)}" download="${esc(fname(r,i))}">Baixar foto</a></figure>`).join('')}</div>
   ${f.length>1?`<div class="gnav"><button class="btn" type="button" id="pv" aria-label="Foto anterior">‹</button><span id="gi">1 / ${f.length}</span><button class="btn" type="button" id="nx" aria-label="Próxima foto">›</button></div>`:''}
   ${r.titulo?`<p class="tit">${esc(r.titulo)}</p>`:''}<dl>${[['Marca',r.marca],['Modelo',r.modelo],['Medida',fmtMed(r.medida)],['Código',r.sku],...fichaRows(r)].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
   <div class="act">${canShare?'<button class="btn p" type="button" id="sh">Enviar fotos (WhatsApp)</button>':''}<button class="btn${canShare?'':' p'}" type="button" id="cp">Copiar texto p/ WhatsApp</button></div><p class="msg" id="vm"></p>`);
