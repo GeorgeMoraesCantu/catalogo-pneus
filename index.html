@@ -215,7 +215,12 @@ function openView(id){
   const g=$('#gal'),step=d=>{g.scrollTo({left:g.scrollLeft+d*g.clientWidth,behavior:'smooth'})};
   if(f.length>1){$('#pv').onclick=()=>step(-1);$('#nx').onclick=()=>step(1);g.addEventListener('scroll',()=>{$('#gi').textContent=Math.round(g.scrollLeft/g.clientWidth)+1+' / '+f.length},{passive:true});g.tabIndex=0;g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)})}
   $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(texto(r));$('#vm').textContent='Texto copiado. Cole no WhatsApp junto com as fotos.'}catch{$('#vm').textContent='Não foi possível copiar aqui; selecione o texto acima.'}};
-  if(canShare)$('#sh').onclick=async()=>{try{const files=await Promise.all(f.map((a,i)=>toFile(a,fname(r,i))));const d={files,text:texto(r)};if(!navigator.canShare(d)){delete d.text;if(!navigator.canShare(d))throw 0}await navigator.share(d)}catch(e){if(e&&e.name==='AbortError')return;$('#vm').textContent='Este navegador não envia fotos direto; use “Baixar foto”.'}};
+  let pre=null;const prep=()=>pre||(pre=Promise.all(f.map((a,i)=>toFile(a,fname(r,i)))).catch(e=>{pre=null;throw e}));
+  if(canShare){setTimeout(()=>prep().catch(()=>{}),300);
+  $('#sh').onclick=async()=>{const vm=$('#vm');let copied=false;try{await navigator.clipboard.writeText(texto(r));copied=true}catch{}
+    try{vm.textContent='Preparando '+f.length+(f.length>1?' fotos…':' foto…');const files=await prep();const d={files};if(!navigator.canShare(d))throw 0;
+      vm.textContent=copied?'Texto da ficha copiado: depois de enviar as fotos, cole no WhatsApp.':'';await navigator.share(d)}
+    catch(e){if(e&&e.name==='AbortError'){return}if(e&&e.name==='NotAllowedError'){vm.textContent='Fotos prontas. Toque em “Enviar fotos” de novo.';return}vm.textContent='Este navegador não envia fotos direto; use “Baixar foto”.'}}}
 }
 render();
 }
