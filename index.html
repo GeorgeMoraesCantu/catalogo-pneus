@@ -218,8 +218,8 @@ function openView(id){
   let pre=null;const prep=()=>pre||(pre=Promise.all(f.map((a,i)=>toFile(a,fname(r,i)))).catch(e=>{pre=null;throw e}));
   if(canShare){setTimeout(()=>prep().catch(()=>{}),300);
   $('#sh').onclick=async()=>{const vm=$('#vm');
-    try{vm.textContent='Preparando '+f.length+(f.length>1?' fotos…':' foto…');const files=await prep();const and=/Android/i.test(navigator.userAgent);let d=and?{files}:{files,text:texto(r)};
-      if(and||!navigator.canShare(d)){d={files};try{await navigator.clipboard.writeText(texto(r));vm.textContent=and?'Texto da ficha copiado. No WhatsApp, toque na legenda e cole (fica só na 1ª foto).':'Texto da ficha copiado: cole no WhatsApp depois das fotos.'}catch{}if(!navigator.canShare(d))throw 0}else vm.textContent='';
+    try{vm.textContent='Preparando '+f.length+(f.length>1?' fotos…':' foto…');const files=await prep();const and=false;let d={files,text:texto(r)};
+      if(!navigator.canShare(d)){d={files};try{await navigator.clipboard.writeText(texto(r));vm.textContent=and?'Texto da ficha copiado. No WhatsApp, toque na legenda e cole (fica só na 1ª foto).':'Texto da ficha copiado: cole no WhatsApp depois das fotos.'}catch{}if(!navigator.canShare(d))throw 0}else vm.textContent='';
       await navigator.share(d)}
     catch(e){if(e&&e.name==='AbortError'){return}if(e&&e.name==='NotAllowedError'){vm.textContent='Fotos prontas. Toque em “Enviar fotos” de novo.';return}vm.textContent='Este navegador não envia fotos direto; use “Baixar foto”.'}}}
 }
