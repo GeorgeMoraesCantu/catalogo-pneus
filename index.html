@@ -204,10 +204,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.classList.conta
 function fichaRows(r){return (r.ficha&&r.ficha.length)?r.ficha:[['Carga/velocidade',r.indice],['Observações',r.obs]].filter(x=>x[1])}
 function texto(r){const L=['*'+(r.titulo||('Pneu '+[r.marca,r.modelo,fmtMed(r.medida),r.indice].filter(Boolean).join(' ')))+'*'];if(r.sku)L.push('Código: '+r.sku);const f=fichaRows(r);if(f.length){L.push('');f.forEach(x=>L.push('• '+x[0]+': '+x[1]))}return L.join('\n')}
 async function toFile(id,name){const b=await (await fetch(img(id))).blob();return new File([b],name,{type:'image/jpeg'})}
-async function montage(files,name){const bms=await Promise.all(files.map(f=>createImageBitmap(f)));const W=1600,g=8;
-  const cells=bms.length===2?[[0,0,(W-g)/2,1066],[(W+g)/2,0,(W-g)/2,1066]]:[[0,0,W,900],[0,900+g,(W-g)/2,900],[(W+g)/2,900+g,(W-g)/2,900]];
-  const H=Math.max(...cells.map(c=>c[1]+c[3]));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  bms.forEach((b,i)=>{const [dx,dy,dw,dh]=cells[i];const k=Math.max(dw/b.width,dh/b.height),sw=dw/k,sh=dh/k;x.drawImage(b,(b.width-sw)/2,(b.height-sh)/2,sw,sh,dx,dy,dw,dh)});
+async function montage(files,name){const bms=await Promise.all(files.map(f=>createImageBitmap(f)));const H0=1200,g=10;
+  let W0=bms.reduce((t,b)=>t+b.width*H0/b.height,0)+g*(bms.length-1);const k=Math.min(1,2400/W0),H=Math.round(H0*k),W=Math.round(W0*k);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  let dx=0;bms.forEach(b=>{const w=b.width*H/b.height;x.drawImage(b,dx,0,w,H);dx+=w+g*k});
   const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return new File([bl],name,{type:'image/jpeg'})}
 function openView(id){
   const r=rows.find(x=>x.id===id);if(!r)return;const f=r.fotos||[];
